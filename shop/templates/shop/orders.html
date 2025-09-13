@@ -1,0 +1,167 @@
+{% extends "shop/base.html" %}
+{% block content %}
+<div class="container py-4">
+  <!-- Page Header -->
+  <div class="text-center mb-5">
+    <h2 class="fw-bold text-dark mb-3">
+      <i class="bi bi-receipt me-2"></i> My Orders
+    </h2>
+    <p class="text-muted">View your order history and details</p>
+  </div>
+
+  {% if orders %}
+    <div class="row">
+      <div class="col-lg-8 mx-auto">
+        {% for order in orders %}
+        <div class="card border-0 shadow-sm rounded-lg mb-4">
+          <!-- Order Header -->
+          <div class="card-header bg-light py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="mb-0 fw-bold">Order #{{ order.id }}</h6>
+                <small class="text-muted">{{ order.created_at|date:"F j, Y · g:i A" }}</small>
+              </div>
+              <span class="badge bg-primary rounded-pill py-2 px-3">
+                Completed
+              </span>
+            </div>
+          </div>
+          
+          <!-- Order Items -->
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-borderless">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-4">Product</th>
+                    <th class="text-center">Qty</th>
+                    <th class="text-end pe-4">Price</th>
+                    <th class="text-end pe-4">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in order.items.all %}
+                  <tr>
+                    <td class="ps-4">
+                      <div class="d-flex align-items-center">
+                        <div class="bg-light rounded p-2 me-3">
+                          <i class="bi bi-box text-muted"></i>
+                        </div>
+                        <div>
+                          <h6 class="mb-0">{{ item.product.name }}</h6>
+                          <small class="text-muted">SKU: #{{ item.product.id }}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="text-center">
+                      <span class="fw-semibold">{{ item.quantity }}</span>
+                    </td>
+                    <td class="text-end pe-4">
+                      <span class="text-muted">£{{ item.product.price }}</span>
+                    </td>
+                    <td class="text-end pe-4 fw-semibold">
+                      £{{ item.subtotal }}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="border-top pt-3 mt-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-muted">Order Status: </small>
+                  <span class="badge bg-success ms-2">Completed</span>
+                </div>
+                <div class="text-end">
+                  <h5 class="text-primary mb-0">Total: £{{ order.total }}</h5>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Order Actions -->
+          <div class="card-footer bg-light py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <small class="text-muted">
+                <i class="bi bi-info-circle me-1"></i>
+                Order ID: {{ order.id }}
+              </small>
+              <div>
+                <button class="btn btn-sm btn-outline-primary me-2">
+                  <i class="bi bi-download me-1"></i> Invoice
+                </button>
+                <button class="btn btn-sm btn-outline-secondary">
+                  <i class="bi bi-chat me-1"></i> Support
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    
+    <!-- Order Statistics -->
+    <div class="row mt-5">
+      <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm rounded-lg">
+          <div class="card-body">
+            <h5 class="card-title mb-4">Order Summary</h5>
+            <div class="row text-center">
+              <div class="col-md-4 mb-3 mb-md-0">
+                <div class="border-end-md pe-md-4">
+                  <h3 class="text-primary fw-bold">{{ orders|length }}</h3>
+                  <p class="text-muted mb-0">Total Orders</p>
+                </div>
+              </div>
+              <div class="col-md-4 mb-3 mb-md-0">
+                <div class="border-end-md pe-md-4">
+                  <h3 class="text-success fw-bold">£{{ total_spent|default:"0.00" }}</h3>
+                  <p class="text-muted mb-0">Total Spent</p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div>
+                  <h3 class="text-info fw-bold">{{ total_items|default:"0" }}</h3>
+                  <p class="text-muted mb-0">Items Purchased</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  {% else %}
+    <!-- Empty State -->
+    <div class="row">
+      <div class="col-lg-6 mx-auto">
+        <div class="card border-0 shadow-sm rounded-lg">
+          <div class="card-body text-center py-5">
+            <i class="bi bi-cart-x text-muted fs-1"></i>
+            <h4 class="text-muted mt-3">No orders yet</h4>
+            <p class="text-muted">You haven't placed any orders with us yet.</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary mt-2">
+              <i class="bi bi-arrow-left me-1"></i> Start Shopping
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<style>
+  .table-borderless th,
+  .table-borderless td {
+    border: none;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    transition: transform 0.2s ease;
+  }
+</style>
+{% endblock %}

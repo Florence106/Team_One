@@ -1,0 +1,387 @@
+{% extends "shop/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-xl-10 mx-auto">
+      <!-- Welcome -->
+      <div class="mb-4">
+        <h2 class="fw-bold text-dark">Welcome back, {{ user.username }} 👋</h2>
+        <p class="text-muted">Manage your subscriptions, shopping, and API access in one place.</p>
+      </div>
+
+      <!-- Stats Overview -->
+      <div class="row mb-4">
+        <div class="col-md-4 mb-3 mb-md-0">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                  <i class="bi bi-layers text-primary fs-4"></i>
+                </div>
+                <div>
+                  <h6 class="card-subtitle text-muted">Active Subscriptions</h6>
+                  <h3 class="fw-bold mb-0">{{ subscriptions|length }}</h3>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 mb-3 mb-md-0">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="bg-info bg-opacity-10 p-3 rounded-circle me-3">
+                  <i class="bi bi-cart text-info fs-4"></i>
+                </div>
+                <div>
+                  <h6 class="card-subtitle text-muted">Cart Items</h6>
+                  <h3 class="fw-bold mb-0">{{ cart_items|length }}</h3>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="bg-success bg-opacity-10 p-3 rounded-circle me-3">
+                  <i class="bi bi-receipt text-success fs-4"></i>
+                </div>
+                <div>
+                  <h6 class="card-subtitle text-muted">Total Orders</h6>
+                  <h3 class="fw-bold mb-0">{{ orders|length }}</h3>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subscriptions -->
+      <div class="card shadow-sm mb-4 border-0 rounded-lg">
+        <div class="card-header bg-primary text-white fw-semibold py-3">
+          <i class="bi bi-layers me-2"></i> Your Subscriptions
+        </div>
+        <div class="card-body p-0">
+          {% if subscriptions %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Tier</th>
+                  <th>Months</th>
+                  <th>Status</th>
+                  <th>End Date</th>
+                  <th>Total Price</th>
+                  <th>API Token</th>
+                  <th class="pe-4">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in subscriptions %}
+                <tr>
+                  <td class="fw-semibold ps-4">{{ s.tier|title }}</td>
+                  <td>{{ s.months }}</td>
+                  <td>
+                    {% if s.active %}
+                      <span class="badge bg-success rounded-pill">Active</span>
+                    {% else %}
+                      <span class="badge bg-secondary rounded-pill">Pending</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ s.end_date|date:"Y-m-d" }}</td>
+                  <td class="fw-bold">${{ s.price }}</td>
+                  <td>
+                    {% if s.api_key %}
+                      <div class="d-flex align-items-center">
+                        <code class="text-truncate d-inline-block me-2" style="max-width: 100px;">{{ s.api_key }}</code>
+                        <button class="btn btn-sm btn-outline-secondary copy-btn" data-token="{{ s.api_key }}">
+                          <i class="bi bi-clipboard"></i>
+                        </button>
+                      </div>
+                    {% else %}
+                      <span class="text-muted">No token yet</span>
+                    {% endif %}
+                  </td>
+                  <td class="pe-4">
+                    {% if s.active %}
+                      <a href="{% url 'cancel_subscription' s.id %}" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-x-circle me-1"></i> Cancel
+                      </a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <i class="bi bi-layers text-muted fs-1"></i>
+            <p class="text-muted mt-3">You don't have any subscriptions yet.</p>
+            <a href="#buy-subscription" class="btn btn-primary mt-2">
+              <i class="bi bi-cart-plus me-1"></i> Get Started
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Buy Subscription -->
+      <div id="buy-subscription" class="card shadow-sm mb-4 border-0 rounded-lg">
+        <div class="card-header bg-secondary text-white fw-semibold py-3">
+          <i class="bi bi-cart-plus me-2"></i> Buy a Subscription
+        </div>
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="tier" class="form-label fw-semibold">Tier</label>
+              <select id="tier" class="form-select shadow-sm">
+                <option value="basic">Basic – ${{ tier_prices.basic }}/month</option>
+                <option value="pro">Pro – ${{ tier_prices.pro }}/month</option>
+                <option value="research">Research – ${{ tier_prices.research }}/month</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="months" class="form-label fw-semibold">Months</label>
+              <input id="months" type="number" min="1" max="24" value="1" class="form-control shadow-sm">
+            </div>
+            <div class="col-md-4 text-md-end">
+              <p class="fw-semibold mb-2 fs-5">Total: <span id="totalPrice" class="text-primary">${{ tier_prices.basic }}</span></p>
+              <button id="subscription-checkout-button" class="btn btn-success w-100 py-2 shadow-sm">
+                <i class="bi bi-credit-card me-1"></i> Checkout with Stripe
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cart -->
+      <div class="card shadow-sm mb-4 border-0 rounded-lg">
+        <div class="card-header bg-dark text-white fw-semibold py-3">
+          <i class="bi bi-basket me-2"></i> Your Shopping Cart
+        </div>
+        <div class="card-body">
+          {% if cart_items %}
+          <div class="table-responsive">
+            <table class="table table-striped align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in cart_items %}
+                <tr>
+                  <td>{{ item.product.name }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td class="fw-bold">${{ item.subtotal }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+            <p class="fw-semibold fs-5 mb-0">Total: <span class="text-primary">${{ cart_total }}</span></p>
+            <div class="d-flex gap-2">
+              <a href="{% url 'view_cart' %}" class="btn btn-outline-primary">
+                <i class="bi bi-eye me-1"></i> View Cart
+              </a>
+              <button id="dashboard-cart-checkout-button" class="btn btn-success">
+                <i class="bi bi-cash-stack me-1"></i> Checkout
+              </button>
+            </div>
+          </div>
+          {% else %}
+          <div class="text-center py-4">
+            <i class="bi bi-basket text-muted fs-1"></i>
+            <p class="text-muted mt-3">Your cart is empty.</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary mt-2">
+              <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Orders -->
+      <div class="card shadow-sm mb-4 border-0 rounded-lg">
+        <div class="card-header bg-info text-white fw-semibold py-3">
+          <i class="bi bi-receipt me-2"></i> Your Orders
+        </div>
+        <div class="card-body p-0">
+          {% if orders %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Order ID</th>
+                  <th>Items</th>
+                  <th>Date</th>
+                  <th class="pe-4">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for order in orders %}
+                <tr>
+                  <td class="fw-semibold ps-4">#{{ order.id }}</td>
+                  <td>
+                    {% for item in order.items.all %}
+                      <span class="badge bg-light text-dark mb-1">{{ item.quantity }} × {{ item.product.name }}</span><br>
+                    {% endfor %}
+                  </td>
+                  <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
+                  <td class="fw-bold pe-4">${{ order.total_amount }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <i class="bi bi-receipt text-muted fs-1"></i>
+            <p class="text-muted mt-3">No past orders yet.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- API Token -->
+      <div class="card shadow-sm mb-4 border-0 rounded-lg">
+        <div class="card-header bg-light fw-semibold py-3">
+          <i class="bi bi-key me-2"></i> API Access Token
+        </div>
+        <div class="card-body">
+          {% if api_token %}
+          <div class="alert alert-info">
+            <p class="mb-2"><strong>Your API Token:</strong> Use this token to authenticate your API requests.</p>
+            <div class="input-group">
+              <input type="text" class="form-control shadow-sm" id="apiToken" value="{{ api_token }}" readonly>
+              <button class="btn btn-outline-primary" type="button" onclick="copyToken()">
+                <i class="bi bi-clipboard me-1"></i> Copy
+              </button>
+            </div>
+          </div>
+          {% else %}
+          <div class="text-center py-4">
+            <i class="bi bi-key text-muted fs-1"></i>
+            <p class="text-muted mt-3">No active API token. Buy a subscription to generate one.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+function updateTotal() {
+  const tier = document.getElementById('tier').value;
+  const months = parseInt(document.getElementById('months').value || 1);
+
+  const prices = {
+    basic: parseFloat("{{ tier_prices.basic }}"),
+    pro: parseFloat("{{ tier_prices.pro }}"),
+    research: parseFloat("{{ tier_prices.research }}")
+  };
+
+  const total = prices[tier] * months;
+  document.getElementById('totalPrice').innerText = '$' + total.toFixed(2);
+}
+
+document.getElementById('tier').addEventListener('change', updateTotal);
+document.getElementById('months').addEventListener('input', updateTotal);
+
+const subCheckoutBtn = document.getElementById("subscription-checkout-button");
+if (subCheckoutBtn) {
+  subCheckoutBtn.addEventListener("click", async () => {
+    subCheckoutBtn.disabled = true;
+    subCheckoutBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+
+    const tier = document.getElementById('tier').value;
+    const months = document.getElementById('months').value || 1;
+
+    const res = await fetch("{% url 'create_checkout_session' %}", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}"},
+      body: JSON.stringify({tier, months})
+    });
+    const data = await res.json();
+
+    if (data.sessionId) {
+      const stripe = Stripe("{{ STRIPE_PUBLISHABLE_KEY }}");
+      stripe.redirectToCheckout({ sessionId: data.sessionId });
+    } else {
+      alert(data.error || "Something went wrong with subscription checkout.");
+      subCheckoutBtn.disabled = false;
+      subCheckoutBtn.innerHTML = '<i class="bi bi-credit-card me-1"></i> Checkout with Stripe';
+    }
+  });
+}
+
+const cartCheckoutBtn = document.getElementById("dashboard-cart-checkout-button");
+if (cartCheckoutBtn) {
+  cartCheckoutBtn.addEventListener("click", async () => {
+    cartCheckoutBtn.disabled = true;
+    cartCheckoutBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+
+    const res = await fetch("{% url 'create_cart_checkout_session' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": "{{ csrf_token }}"
+      }
+    });
+    const data = await res.json();
+
+    if (data.sessionId) {
+      const stripe = Stripe("{{ STRIPE_PUBLISHABLE_KEY }}");
+      stripe.redirectToCheckout({ sessionId: data.sessionId });
+    } else {
+      alert(data.error || "Something went wrong with checkout.");
+      cartCheckoutBtn.disabled = false;
+      cartCheckoutBtn.innerHTML = '<i class="bi bi-cash-stack me-1"></i> Checkout';
+    }
+  });
+}
+
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const token = btn.getAttribute('data-token');
+    navigator.clipboard.writeText(token);
+    
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-check"></i>';
+    btn.classList.remove('btn-outline-secondary');
+    btn.classList.add('btn-outline-success');
+    
+    setTimeout(() => {
+      btn.innerHTML = originalHTML;
+      btn.classList.remove('btn-outline-success');
+      btn.classList.add('btn-outline-secondary');
+    }, 2000);
+  });
+});
+
+function copyToken() {
+  const tokenField = document.getElementById("apiToken");
+  tokenField.select();
+  tokenField.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(tokenField.value).then(() => {
+    const copyButton = tokenField.nextElementSibling;
+    const originalHTML = copyButton.innerHTML;
+    copyButton.innerHTML = '<i class="bi bi-check me-1"></i> Copied!';
+    
+    setTimeout(() => {
+      copyButton.innerHTML = originalHTML;
+    }, 2000);
+  });
+}
+</script>
+{% endblock %}

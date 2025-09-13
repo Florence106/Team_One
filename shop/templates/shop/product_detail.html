@@ -1,0 +1,185 @@
+{% extends "shop/base.html" %}
+{% block content %}
+<div class="container py-4">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'product_list' %}" class="text-decoration-none">Products</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row">
+    <!-- Product Image -->
+    <div class="col-lg-6 mb-4">
+      <div class="card border-0 shadow-sm rounded-lg overflow-hidden">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" class="img-fluid" alt="{{ product.name }}">
+        {% else %}
+          <div class="d-flex align-items-center justify-content-center bg-light" style="height: 400px;">
+            <div class="text-center text-muted">
+              <i class="bi bi-image fs-1"></i>
+              <p class="mt-2">No image available</p>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    
+    <!-- Product Details -->
+    <div class="col-lg-6">
+      <div class="ps-lg-4">
+        <h1 class="fw-bold text-dark mb-2">{{ product.name }}</h1>
+        <p class="text-muted mb-3">Product ID: #{{ product.id }}</p>
+        
+        <div class="d-flex align-items-center mb-3">
+          <h3 class="text-primary fw-bold me-3">£{{ product.price }}</h3>
+          {% if product.in_stock %}
+            <span class="badge bg-success rounded-pill py-2 px-3">
+              <i class="bi bi-check-circle me-1"></i> In Stock
+            </span>
+          {% else %}
+            <span class="badge bg-danger rounded-pill py-2 px-3">
+              <i class="bi bi-x-circle me-1"></i> Out of Stock
+            </span>
+          {% endif %}
+        </div>
+        
+        <p class="mb-4">{{ product.description }}</p>
+        
+        <div class="d-flex gap-2 mb-4">
+          <a href="{% url 'add_to_cart' product.id %}" class="btn btn-primary btn-lg px-4 py-2 shadow-sm">
+            <i class="bi bi-cart-plus me-2"></i> Add to Cart
+          </a>
+          <button class="btn btn-outline-secondary btn-lg px-4 py-2">
+            <i class="bi bi-heart me-2"></i> Save
+          </button>
+        </div>
+        
+        <!-- Additional Info -->
+        <div class="border-top pt-3">
+          <div class="d-flex align-items-center mb-2">
+            <i class="bi bi-truck text-primary me-2"></i>
+            <span class="small">Free shipping on orders over £100,000</span>
+          </div>
+          <div class="d-flex align-items-center">
+            <i class="bi bi-arrow-clockwise text-primary me-2"></i>
+            <span class="small">30-day return policy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Environmental Metrics -->
+  <div class="row mt-5">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm rounded-lg">
+        <div class="card-header bg-light py-3">
+          <h5 class="mb-0">
+            <i class="bi bi-clipboard-data text-primary me-2"></i>
+            Environmental Metrics
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if metrics %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-4">Date</th>
+                    <th>Salinity</th>
+                    <th>pH</th>
+                    <th>Pollutant Index</th>
+                    <th class="pe-4">Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for m in metrics %}
+                    <tr>
+                      <td class="ps-4">{{ m.recorded_at|date:"Y-m-d H:i" }}</td>
+                      <td>
+                        <span class="badge bg-info bg-opacity-10 text-info">
+                          {{ m.salinity }}
+                        </span>
+                      </td>
+                      <td>
+                        {% if m.ph < 7 %}
+                          <span class="badge bg-danger bg-opacity-10 text-danger">
+                        {% elif m.ph > 8 %}
+                          <span class="badge bg-warning bg-opacity-10 text-warning">
+                        {% else %}
+                          <span class="badge bg-success bg-opacity-10 text-success">
+                        {% endif %}
+                          {{ m.ph }}
+                        </span>
+                      </td>
+                      <td>
+                        {% if m.pollutant_index < 5 %}
+                          <span class="badge bg-success bg-opacity-10 text-success">
+                        {% elif m.pollutant_index < 10 %}
+                          <span class="badge bg-warning bg-opacity-10 text-warning">
+                        {% else %}
+                          <span class="badge bg-danger bg-opacity-10 text-danger">
+                        {% endif %}
+                          {{ m.pollutant_index }}
+                        </span>
+                      </td>
+                      <td class="pe-4">
+                        {% if m.notes %}
+                          <span class="text-muted small">{{ m.notes }}</span>
+                        {% else %}
+                          <span class="text-muted small">-</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-5">
+              <i class="bi bi-clipboard-x text-muted fs-1"></i>
+              <p class="text-muted mt-3">No environmental metrics recorded for this product yet.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Products (Optional) -->
+  <div class="row mt-5">
+    <div class="col-12">
+      <h4 class="mb-4">Related Products</h4>
+      <div class="row">
+        <!-- This would be populated with related products -->
+        <div class="col-md-4 mb-4">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center py-5">
+              <i class="bi bi-grid-3x3 text-muted fs-1"></i>
+              <p class="text-muted mt-3">Related products would appear here</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 mb-4">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center py-5">
+              <i class="bi bi-grid-3x3 text-muted fs-1"></i>
+              <p class="text-muted mt-3">Related products would appear here</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 mb-4">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center py-5">
+              <i class="bi bi-grid-3x3 text-muted fs-1"></i>
+              <p class="text-muted mt-3">Related products would appear here</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

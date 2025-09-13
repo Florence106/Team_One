@@ -1,0 +1,30 @@
+{% extends "shop/base.html" %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+  <div class="card shadow-lg p-4 text-center" style="max-width: 600px; border-radius: 1rem;">
+    <div class="card-body">
+      <h2 class="text-success mb-3">
+        <i class="bi bi-check-circle-fill"></i> Payment Successful!
+      </h2>
+
+      {% if api_token %}
+        <p class="lead">Your subscription is now active. Here’s your API token:</p>
+        <pre class="bg-light p-3 rounded text-break">{{ api_token }}</pre>
+      {% else %}
+        <p class="lead">Your subscription has been activated successfully 🎉</p>
+      {% endif %}
+
+      <p class="mt-4">You’ll be redirected to your <strong>Dashboard</strong> in a few seconds...</p>
+      <a href="{% url 'dashboard' %}" class="btn btn-primary mt-3">Go to Dashboard Now</a>
+    </div>
+  </div>
+</div>
+
+<!-- Auto redirect after 5 seconds -->
+<script>
+  setTimeout(function () {
+    window.location.href = "{% url 'dashboard' %}";
+  }, 5000);
+</script>
+{% endblock %}
